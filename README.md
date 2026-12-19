@@ -1,73 +1,73 @@
-# Welcome to your Lovable project
+# OneStop
 
-## Project info
+India's unified college application workspace. A student builds one profile and one document vault, adds programmes from several universities to a basket, and fills each university's own application form in one place. OneStop pre-fills what it already knows, shows exactly what it filled and what it did not, and hands the finished application over to the university's official portal.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+**What OneStop does not do.** It does not submit applications to universities on a student's behalf, bypass university portals or CAPTCHAs, or claim partnerships it does not have. Until a university integration exists, every application ends in a *student-assisted handoff*: the student submits on the official portal and records the official reference and acknowledgement in OneStop. The ₹20 OneStop fee is for using the platform; university application fees are paid to universities and are never OneStop revenue.
 
-## How can I edit this code?
+## What is in this MVP
 
-There are several ways of editing your application.
+| Area | Status |
+| --- | --- |
+| Dynamic form engine (config-driven forms, 15 field types, conditions, repeaters, multi-step, validation) | Done |
+| Profile-to-form mapping (auto / missing / uncertain / conflict / edited, never invents values) | Done |
+| Admin Form Studio (builder, preview with test profile, JSON, versioning, diff, publish, archive) | Done |
+| Student auth (register, email verification, phone OTP, login, reset, sessions), admin TOTP MFA | Done |
+| Google sign-in | **Not implemented** (env vars reserved) |
+| Student profile (personal, guardian, Class 10/12 with subjects, exams, achievements) | Done |
+| Document vault (private storage, signed short-lived links, scanning, access log, replace/delete) | Done |
+| University discovery (filters, verified / unverified / demo labels, eligibility check) | Done |
+| Basket, application workspace (autosave, conflict detection, progress), review copy, snapshots | Done |
+| ₹20 platform fee (Razorpay + local test gateway), receipts, refunds, duplicate protection, webhooks | Done (Razorpay needs live keys to test end to end) |
+| Student-assisted submission with evidence levels, status tracking (16 statuses) | Done |
+| Notifications (in-app + email, reminders job), SMS OTP via MSG91 (needs DLT template) | Done |
+| Admin dashboard (universities, programmes, forms, applications, payments, students, audit log, support, admins) with granular roles | Done |
+| University staff portal, university API / partner submission adapters | Architecture only |
+| Future revenue products (premium review, counselling, etc.) | Modelled, inactive |
 
-**Use Lovable**
+Two fictional **demo universities** (Aravalli Institute of Technology, Konkan University) carry complete sample forms. Five real universities are listed as **unverified, listing-only** with no fees, deadlines or forms, because those facts must come from the universities themselves.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Quick start
 
-Changes made via Lovable will be committed automatically to this repo.
+Requirements: Node 22+, PostgreSQL 15+.
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```bash
+cp .env.example .env
+# set APP_SECRET and ENCRYPTION_KEY: openssl rand -base64 32
+createdb onestop
+npm install
+npm run db:migrate
+npm run db:seed      # demo data and demo accounts (development only)
+npm run dev          # http://localhost:3000
 ```
 
-**Edit a file directly in GitHub**
+Demo accounts created by the seed (development only):
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+- Student: `student@onestop.test` / `OneStop-demo-2027`
+- Super admin: `admin@onestop.test` / `OneStop-demo-2027`, plus a TOTP code from the secret in `SEED_ADMIN_TOTP_SECRET` (printed by the seed if you leave it empty)
 
-**Use GitHub Codespaces**
+In development, emails and OTPs are printed to the server console, and payments use a built-in test gateway that is refused in production.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Scripts
 
-## What technologies are used for this project?
+| Command | What it does |
+| --- | --- |
+| `npm run dev` / `build` / `start` | Next.js |
+| `npm run db:migrate` | Apply SQL migrations in `drizzle/` |
+| `npm run db:seed` | Roles, permissions, products; demo data outside production |
+| `npm run db:reset` | Drop and rebuild a **local** database (refuses non-local hosts) |
+| `npm run admin:create -- --email you@org --role publisher_admin` | Create an admin (MFA enrolled at first sign-in) |
+| `npm run jobs:reminders` | Deadline, idle and handoff reminders (idempotent; run on a schedule) |
+| `npm run lint` / `typecheck` | ESLint / TypeScript |
+| `npm run test:unit` | Form engine unit tests |
+| `npm run test:api` | API flow and attack tests (needs the app running on :3000 with seed data) |
+| `npm run test:e2e` | Playwright, desktop and mobile (needs the app running) |
 
-This project is built with:
+## Documentation
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+- [Architecture](docs/ARCHITECTURE.md): stack, data model, form engine, mapping, versioning, payments, submission adapters
+- [Security assessment](docs/SECURITY.md): controls against OWASP Top 10 / API Top 10, DPDP and minors, residual risks
+- [Bug report](docs/BUG_REPORT.md): issues found by testing, with fixes and retests
+- [Deployment](docs/DEPLOYMENT.md): environment, migrations, storage, scanning, Razorpay webhooks, backups, monitoring
+- [Costs](docs/COSTS.md): hosting and maintenance estimate
 
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+The earlier Vite prototype is kept in `legacy-vite-prototype/` for reference and is not built.
