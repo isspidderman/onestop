@@ -1,0 +1,9 @@
+node_modules
+.next
+.env*
+!.env.example
+storage
+test-results
+playwright-report
+legacy-vite-prototype
+.git
